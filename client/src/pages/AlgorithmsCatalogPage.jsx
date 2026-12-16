@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Clock, Cpu, Filter, Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Clock, Cpu, Filter, Search } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import { algorithmService } from '../services/algorithmService';
 import { DSA_CATEGORIES } from '../data/dsaCatalog';
@@ -149,41 +149,68 @@ export default function AlgorithmsCatalogPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {algorithms.map((algo) => (
-              <div key={algo._id || algo.slug} className="glass-card p-6 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                      {algo.category}
-                    </span>
-                    <span
-                      className={`text-xs font-mono px-2 py-0.5 rounded-md border ${
-                        algo.isImplemented
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                          : 'bg-slate-800 text-slate-400 border-slate-700'
-                      }`}
-                    >
-                      {algo.isImplemented ? 'Interactive 3D' : 'Coming Soon'}
-                    </span>
+            {algorithms.map((algo) => {
+              const cardInner = (
+                <>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                        {algo.category}
+                      </span>
+                      <span
+                        className={`text-xs font-mono px-2 py-0.5 rounded-md border ${
+                          algo.isImplemented
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                        }`}
+                      >
+                        {algo.isImplemented ? 'Interactive 3D' : 'Coming Soon'}
+                      </span>
+                    </div>
+
+                    <h2 className="font-display text-xl font-semibold text-white group-hover:text-blue-300 transition-colors">
+                      {algo.title}
+                    </h2>
+                    <p className="text-sm text-slate-400 mt-2 leading-relaxed">{algo.description}</p>
                   </div>
 
-                  <h2 className="font-display text-xl font-semibold text-white">{algo.title}</h2>
-                  <p className="text-sm text-slate-400 mt-2 leading-relaxed">{algo.description}</p>
-                </div>
+                  <div className="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 font-mono">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-blue-400" />
+                      {algo.complexity?.timeAverage}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Cpu className="w-3.5 h-3.5 text-violet-400" />
+                      {algo.complexity?.space}
+                    </span>
+                    {algo.isImplemented ? (
+                      <span className="inline-flex items-center gap-1 text-blue-400">
+                        Visualize <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    ) : (
+                      <span>{algo.difficulty}</span>
+                    )}
+                  </div>
+                </>
+              );
 
-                <div className="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 font-mono">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-blue-400" />
-                    {algo.complexity?.timeAverage}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Cpu className="w-3.5 h-3.5 text-violet-400" />
-                    {algo.complexity?.space}
-                  </span>
-                  <span>{algo.difficulty}</span>
+              return algo.isImplemented ? (
+                <Link
+                  key={algo._id || algo.slug}
+                  to={`/algorithms/${algo.slug}`}
+                  className="glass-card-hover p-6 flex flex-col justify-between group"
+                >
+                  {cardInner}
+                </Link>
+              ) : (
+                <div
+                  key={algo._id || algo.slug}
+                  className="glass-card p-6 flex flex-col justify-between opacity-85"
+                >
+                  {cardInner}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
