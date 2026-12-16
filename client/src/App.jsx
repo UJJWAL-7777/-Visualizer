@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AlgorithmsCatalogPage from './pages/AlgorithmsCatalogPage';
 import DashboardPage from './pages/DashboardPage';
+import EngineDemoPage from './pages/EngineDemoPage';
 
 export default function App() {
   const hydrateAuth = useAuthStore((s) => s.hydrateAuth);
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/algorithms" element={<AlgorithmsCatalogPage />} />
+        <Route path="/engine-demo" element={<EngineDemoPage />} />
         <Route
           path="/dashboard"
           element={

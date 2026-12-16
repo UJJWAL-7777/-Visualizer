@@ -53,6 +53,9 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
               Explore
             </span>
           </NavLink>
+          <NavLink to="/engine-demo" className={navLinkClass}>
+            3D Engine
+          </NavLink>
           <a
             href="/#learning-paths"
             className="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
