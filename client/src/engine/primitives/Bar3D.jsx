@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { RoundedBox, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { getEventColor } from '../events';
+import { useThemeStore } from '../../store/themeStore';
 
 const Bar3D = memo(function Bar3D({
   value,
@@ -16,6 +17,7 @@ const Bar3D = memo(function Bar3D({
 }) {
   const meshRef = useRef();
   const groupRef = useRef();
+  const isDark = useThemeStore((s) => s.theme) === 'dark';
   const safeMax = Math.max(1, maxValue);
   const targetHeight = Math.max(0.35, (value / safeMax) * 3.4);
   const color = dimmed ? '#334155' : getEventColor(state);
@@ -58,7 +60,7 @@ const Bar3D = memo(function Bar3D({
       <Text
         position={[0, targetHeight - 1.15, 0]}
         fontSize={0.22}
-        color={dimmed ? '#64748b' : '#f1f5f9'}
+        color={dimmed ? '#64748b' : isDark ? '#f1f5f9' : '#0f172a'}
         anchorX="center"
         anchorY="bottom"
       >
@@ -69,7 +71,7 @@ const Bar3D = memo(function Bar3D({
         <Text
           position={[0, -1.72, 0.2]}
           fontSize={0.18}
-          color="#94a3b8"
+          color={isDark ? '#94a3b8' : '#475569'}
           anchorX="center"
           anchorY="top"
         >

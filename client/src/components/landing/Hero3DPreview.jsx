@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, RoundedBox, Text } from '@react-three/drei';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import * as THREE from 'three';
+import { useThemeStore } from '../../store/themeStore';
 
 const INITIAL_VALUES = [38, 72, 24, 90, 52, 64, 18, 82];
 
@@ -32,7 +33,7 @@ function generateBubbleSteps(input) {
   return steps;
 }
 
-function Bar({ value, index, total, state }) {
+function Bar({ value, index, total, state, isDark }) {
   const meshRef = useRef();
   const targetHeight = (value / 100) * 3.2 + 0.35;
   const targetX = (index - (total - 1) / 2) * 0.72;
@@ -72,7 +73,7 @@ function Bar({ value, index, total, state }) {
       <Text
         position={[targetX, targetHeight - 0.92, 0]}
         fontSize={0.22}
-        color="#e2e8f0"
+        color={isDark ? '#e2e8f0' : '#0f172a'}
         anchorX="center"
         anchorY="bottom"
       >
@@ -82,10 +83,11 @@ function Bar({ value, index, total, state }) {
   );
 }
 
-function SortingScene({ step }) {
+function SortingScene({ step, isDark }) {
   return (
     <>
-      <ambientLight intensity={0.65} />
+      <color attach="background" args={[isDark ? '#050816' : '#eef2f8']} />
+      <ambientLight intensity={isDark ? 0.65 : 0.9} />
       <directionalLight position={[5, 8, 5]} intensity={1.2} color="#e0f2fe" />
       <pointLight position={[-4, 4, -3]} intensity={0.8} color="#8b5cf6" />
 
@@ -103,13 +105,18 @@ function SortingScene({ step }) {
               index={idx}
               total={step.array.length}
               state={state}
+              isDark={isDark}
             />
           );
         })}
 
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.22, 0]}>
           <planeGeometry args={[7.5, 3.2]} />
-          <meshStandardMaterial color="#0b1128" metalness={0.5} roughness={0.6} />
+          <meshStandardMaterial
+            color={isDark ? '#0b1128' : '#dbe4f3'}
+            metalness={0.35}
+            roughness={0.6}
+          />
         </mesh>
       </group>
 
@@ -141,6 +148,7 @@ class CanvasErrorBoundary extends Component {
 }
 
 export default function Hero3DPreview() {
+  const isDark = useThemeStore((s) => s.theme) === 'dark';
   const steps = useMemo(() => generateBubbleSteps(INITIAL_VALUES), []);
   const [stepIdx, setStepIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -214,7 +222,7 @@ export default function Hero3DPreview() {
         <CanvasErrorBoundary fallback={fallback2D}>
           <Suspense fallback={fallback2D}>
             <Canvas camera={{ position: [0, 2.2, 6.2], fov: 45 }} dpr={[1, 2]}>
-              <SortingScene step={currentStep} />
+              <SortingScene step={currentStep} isDark={isDark} />
             </Canvas>
           </Suspense>
         </CanvasErrorBoundary>

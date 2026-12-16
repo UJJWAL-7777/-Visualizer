@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { RoundedBox, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { getEventColor } from '../events';
+import { useThemeStore } from '../../store/themeStore';
 
 const Node3D = memo(function Node3D({
   position = [0, 0, 0],
@@ -14,6 +15,7 @@ const Node3D = memo(function Node3D({
   dimmed = false,
 }) {
   const groupRef = useRef();
+  const isDark = useThemeStore((s) => s.theme) === 'dark';
   const color = dimmed ? '#334155' : getEventColor(state);
   const isHighlighted = !dimmed && state !== 'default';
 
@@ -70,7 +72,7 @@ const Node3D = memo(function Node3D({
         <Text
           position={[0, -radius - 0.22, 0]}
           fontSize={0.18}
-          color="#94a3b8"
+          color={isDark ? '#94a3b8' : '#475569'}
           anchorX="center"
           anchorY="top"
         >

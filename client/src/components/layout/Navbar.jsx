@@ -1,9 +1,11 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Box, Compass, LayoutDashboard, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import { Box, Compass, LayoutDashboard, LogOut, Menu, Moon, Sun, User as UserIcon, X } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
+import { useThemeStore } from '../../store/themeStore';
 
 export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
   const { isAuthenticated, user, logout } = useAuthStore();
+  const { theme, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -12,10 +14,10 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+    `px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
       isActive
-        ? 'text-white bg-blue-500/15 border border-blue-500/30'
-        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+        ? 'text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-500/15 border border-teal-200/80 dark:border-teal-500/30'
+        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
     }`;
 
   return (
@@ -32,15 +34,15 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
           </button>
 
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
-              <Box className="w-5 h-5 text-white" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-md shadow-teal-500/20 group-hover:scale-105 transition-transform">
+              <Box className="w-5 h-5 text-white keep-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-display font-bold text-base tracking-tight text-white leading-none">
-                AlgoVerse <span className="text-blue-400">3D</span>
+              <span className="font-display font-bold text-base tracking-tight text-slate-900 dark:text-white leading-none">
+                AlgoVerse <span className="text-teal-600 dark:text-teal-400">3D</span>
               </span>
-              <span className="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">
-                DSA Visualizer
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 tracking-wider uppercase mt-0.5">
+                Interactive DSA Visualizer
               </span>
             </div>
           </Link>
@@ -73,6 +75,16 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
         </nav>
 
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/70 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+          </button>
+
           {isAuthenticated ? (
             <>
               <Link

@@ -7,7 +7,7 @@ export default function AppLayout({ children, defaultSidebarOpen = false }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(defaultSidebarOpen);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#050816] text-slate-100 bg-radial-hero">
+    <div className="min-h-screen flex flex-col bg-[#f8fbfb] dark:bg-[#071015] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <Navbar
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}

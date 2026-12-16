@@ -45,17 +45,30 @@ export function ExploreSection() {
           >
             <Link
               to={`/algorithms?category=${encodeURIComponent(cat.name)}`}
-              className="block h-full glass-card-hover p-5 group"
+              className="block h-full glass-card-hover p-5 group relative"
             >
-              <div
-                className={`w-10 h-10 rounded-xl bg-gradient-to-br ${cat.accent} border border-slate-700/50 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform`}
-              >
-                <Layers className="w-5 h-5 text-blue-300" />
+              <div className="flex items-start justify-between mb-4">
+                <div
+                  className={`w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-500/30 flex items-center justify-center group-hover:scale-105 transition-transform`}
+                >
+                  <Layers className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                </div>
+                <span className="font-mono text-lg font-semibold text-slate-300 dark:text-slate-700">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
               </div>
-              <h3 className="font-display font-semibold text-base text-white group-hover:text-blue-300 transition-colors">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                {cat.short}
+              </span>
+              <h3 className="font-display font-semibold text-base text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors mt-0.5">
                 {cat.name}
               </h3>
-              <p className="text-sm text-slate-400 mt-1.5 leading-relaxed">{cat.description}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                {cat.description}
+              </p>
+              <div className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-teal-600 dark:text-teal-400">
+                Explore category <ArrowRight className="w-3.5 h-3.5" />
+              </div>
             </Link>
           </motion.div>
         ))}

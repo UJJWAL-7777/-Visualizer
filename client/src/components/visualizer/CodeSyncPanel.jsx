@@ -40,7 +40,7 @@ export default function CodeSyncPanel({ code = {}, activeLine = null }) {
         </div>
       </div>
 
-      <div className="p-3 overflow-x-auto bg-space-950/90 font-mono text-xs sm:text-[13px] leading-6">
+      <div className="p-3 overflow-x-auto bg-slate-50 dark:bg-space-950/90 font-mono text-xs sm:text-[13px] leading-6">
         {lines.map((line, idx) => {
           const lineNumber = idx + 1;
           const isHighlighted = activeLine === lineNumber;
@@ -49,8 +49,8 @@ export default function CodeSyncPanel({ code = {}, activeLine = null }) {
               key={lineNumber}
               className={`flex items-start gap-3 px-2 rounded transition-colors ${
                 isHighlighted
-                  ? 'bg-blue-500/20 border-l-2 border-blue-400 text-white'
-                  : 'text-slate-300 border-l-2 border-transparent'
+                  ? 'bg-blue-100 dark:bg-blue-500/20 border-l-2 border-blue-500 dark:border-blue-400 text-slate-950 dark:text-white font-semibold'
+                  : 'text-slate-800 dark:text-slate-300 border-l-2 border-transparent'
               }`}
             >
               <span className="w-6 shrink-0 text-right select-none text-slate-500">

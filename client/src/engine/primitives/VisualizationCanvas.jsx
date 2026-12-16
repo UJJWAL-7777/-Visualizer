@@ -1,6 +1,7 @@
 import { Component, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { useThemeStore } from '../../store/themeStore';
 
 class WebGLErrorBoundary extends Component {
   constructor(props) {
@@ -32,14 +33,16 @@ export default function VisualizationCanvas({
   showGrid = true,
   controlsRef = null,
 }) {
+  const theme = useThemeStore((s) => s.theme);
+  const isDark = theme === 'dark';
   const dpr = QUALITY_DPR[quality] || QUALITY_DPR.high;
 
   return (
     <WebGLErrorBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
         <Canvas camera={{ position: cameraPosition, fov: 45 }} dpr={dpr}>
-          <color attach="background" args={['#050816']} />
-          <ambientLight intensity={0.65} />
+          <color attach="background" args={[isDark ? '#050816' : '#eef2f8']} />
+          <ambientLight intensity={isDark ? 0.65 : 0.9} />
           <directionalLight position={[6, 10, 6]} intensity={1.15} color="#e0f2fe" />
           <pointLight position={[-6, 5, -4]} intensity={0.75} color="#8b5cf6" />
 
@@ -47,7 +50,7 @@ export default function VisualizationCanvas({
 
           {showGrid && (
             <gridHelper
-              args={[18, 18, '#1e293b', '#0f172a']}
+              args={[18, 18, isDark ? '#1e293b' : '#cbd5e1', isDark ? '#0f172a' : '#e2e8f0']}
               position={[0, -1.45, 0]}
             />
           )}
