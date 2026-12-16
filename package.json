@@ -1,0 +1,14 @@
+{
+  "name": "algoverse-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AlgoVerse 3D - Interactive 3D Data Structures & Algorithms Educational Platform",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test"
+  }
+}
