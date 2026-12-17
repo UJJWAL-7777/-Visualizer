@@ -1,6 +1,6 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Clock, Cpu, Lightbulb, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Bookmark, CheckCircle2, Clock, Lightbulb, AlertTriangle } from 'lucide-react';
 import AppLayout from '../components/layout/AppLayout';
 import VisualizationEngine from '../engine/VisualizationEngine';
 import ExecutionControls from '../engine/ExecutionControls';
@@ -8,10 +8,16 @@ import CodeSyncPanel from '../components/visualizer/CodeSyncPanel';
 import InputControlPanel from '../components/visualizer/InputControlPanel';
 import { getAlgorithmConfig } from '../algorithms/registry';
 import { useExecutionStore } from '../store/executionStore';
+import { useAuthStore } from '../store/authStore';
+import { userProgressService } from '../services/userProgressService';
 
 export default function AlgorithmDetailPage() {
   const { slug } = useParams();
   const config = getAlgorithmConfig(slug);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const loadTimeline = useExecutionStore((s) => s.loadTimeline);
   const steps = useExecutionStore((s) => s.steps);
@@ -35,6 +41,62 @@ export default function AlgorithmDetailPage() {
       runAlgorithm(config.defaultInput);
     }
   }, [config, runAlgorithm]);
+
+  useEffect(() => {
+    if (!config || !isAuthenticated) {
+      setIsBookmarked(false);
+      setIsCompleted(false);
+      return;
+    }
+
+    userProgressService
+      .recordProgress({ slug: config.slug, progressPercentage: 30, stepsViewed: 1 })
+      .catch(() => {});
+
+    userProgressService
+      .getDashboard()
+      .then((data) => {
+        setIsBookmarked(
+          (data.bookmarks || []).some((b) => b.algorithmId?.slug === config.slug)
+        );
+        setIsCompleted(
+          (data.recentlyExplored || []).some(
+            (p) => p.algorithmId?.slug === config.slug && p.completionStatus === 'completed'
+          )
+        );
+      })
+      .catch(() => {});
+  }, [config, isAuthenticated]);
+
+  const handleToggleBookmark = async () => {
+    if (!isAuthenticated || !config) return;
+    try {
+      if (isBookmarked) {
+        await userProgressService.removeBookmark(config.slug);
+        setIsBookmarked(false);
+      } else {
+        await userProgressService.addBookmark(config.slug);
+        setIsBookmarked(true);
+      }
+    } catch {
+      // ignore transient network errors
+    }
+  };
+
+  const handleMarkCompleted = async () => {
+    if (!isAuthenticated || !config) return;
+    try {
+      await userProgressService.recordProgress({
+        slug: config.slug,
+        progressPercentage: 100,
+        completionStatus: 'completed',
+        stepsViewed: steps.length,
+      });
+      setIsCompleted(true);
+    } catch {
+      // ignore transient network errors
+    }
+  };
 
   if (!config) {
     return (
@@ -69,7 +131,31 @@ export default function AlgorithmDetailPage() {
             <p className="text-sm text-slate-300 mt-1 max-w-3xl">{config.definition}</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {isAuthenticated && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleToggleBookmark}
+                  className={`btn-secondary py-1.5 px-3 text-xs ${
+                    isBookmarked ? 'border-teal-500 text-teal-600 dark:text-teal-300' : ''
+                  }`}
+                >
+                  <Bookmark className="w-3.5 h-3.5" />
+                  {isBookmarked ? 'Bookmarked' : 'Bookmark'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleMarkCompleted}
+                  className={`btn-secondary py-1.5 px-3 text-xs ${
+                    isCompleted ? 'border-emerald-500 text-emerald-600 dark:text-emerald-300' : ''
+                  }`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {isCompleted ? 'Completed' : 'Mark Complete'}
+                </button>
+              </>
+            )}
             <span className="px-3 py-1 rounded-lg text-xs font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30">
               {config.category}
             </span>

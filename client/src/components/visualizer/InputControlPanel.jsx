@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, Play, Shuffle } from 'lucide-react';
+import GraphEditorPanel from './GraphEditorPanel';
 
 export default function InputControlPanel({ config, onApplyInput }) {
+  const [nText, setNText] = useState(String(config?.defaultInput?.n ?? 4));
   const [arrayText, setArrayText] = useState(
     (config?.defaultInput?.array || []).join(', ')
   );
@@ -15,6 +17,7 @@ export default function InputControlPanel({ config, onApplyInput }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setNText(String(config?.defaultInput?.n ?? 4));
     setArrayText((config?.defaultInput?.array || []).join(', '));
     setParamText(
       config?.inputMode === 'array-target'
@@ -25,6 +28,45 @@ export default function InputControlPanel({ config, onApplyInput }) {
     );
     setError('');
   }, [config]);
+
+  if (config?.inputMode === 'graph') {
+    return <GraphEditorPanel config={config} onApplyInput={onApplyInput} />;
+  }
+
+  if (config?.inputMode === 'preset') {
+    return null;
+  }
+
+  if (config?.inputMode === 'n-param') {
+    const handleNSubmit = (e) => {
+      e.preventDefault();
+      const nVal = Math.max(1, Math.min(12, Number(nText) || 4));
+      setNText(String(nVal));
+      onApplyInput({ n: nVal });
+    };
+    return (
+      <form onSubmit={handleNSubmit} className="glass-panel rounded-2xl p-4 flex flex-wrap items-end gap-3">
+        <div className="w-44">
+          <label htmlFor="scalar-n" className="block text-xs font-medium text-slate-300 mb-1">
+            Parameter N
+          </label>
+          <input
+            id="scalar-n"
+            type="number"
+            min={1}
+            max={12}
+            value={nText}
+            onChange={(e) => setNText(e.target.value)}
+            className="input-field font-mono text-sm py-2"
+          />
+        </div>
+        <button type="submit" className="btn-primary py-2 px-4">
+          <Play className="w-4 h-4" />
+          Run
+        </button>
+      </form>
+    );
+  }
 
   const parseAndApply = (e) => {
     e.preventDefault();

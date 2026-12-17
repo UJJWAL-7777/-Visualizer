@@ -15,8 +15,15 @@ describe('AlgoVerse 3D Phase 1 API', () => {
     const testUri = env.mongoUri.replace(/\/[^/]+$/, '/algoverse3d_test');
     await mongoose.connect(testUri, { serverSelectionTimeoutMS: 5000 });
     await User.deleteMany({ email: testEmail });
-    await Algorithm.deleteMany({});
-    await Algorithm.insertMany(algorithmsSeed);
+    await Algorithm.bulkWrite(
+      algorithmsSeed.map((algo) => ({
+        updateOne: {
+          filter: { slug: algo.slug },
+          update: { $set: algo },
+          upsert: true,
+        },
+      }))
+    );
   });
 
   afterAll(async () => {

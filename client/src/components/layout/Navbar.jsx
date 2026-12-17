@@ -58,12 +58,12 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
           <NavLink to="/engine-demo" className={navLinkClass}>
             3D Engine
           </NavLink>
-          <a
-            href="/#learning-paths"
-            className="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
-          >
+          <NavLink to="/compare" className={navLinkClass}>
+            Compare
+          </NavLink>
+          <NavLink to="/learning-paths" className={navLinkClass}>
             Learning Paths
-          </a>
+          </NavLink>
           {isAuthenticated && (
             <NavLink to="/dashboard" className={navLinkClass}>
               <span className="inline-flex items-center gap-1.5">
